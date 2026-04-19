@@ -1,24 +1,41 @@
 # Skill: chief-of-staff-fetch
 
-> Wraps the `chief-of-staff` Python CLI for data gathering from Teams and Jira.
+> Wraps the `chief-of-staff` Python CLI for data gathering from Granola, local inbox, and Jira.
 
 ## When to Use
 
 Use this skill whenever you need to fetch fresh data from external sources:
-- Morning brief needs latest transcripts and Jira tickets
-- Heartbeat detects a need to check for blockers
+- Morning brief needs latest meetings and Jira tickets
+- Heartbeat detects a need to check for new meetings or blockers
 - User requests a current status check
 
 ## Commands
 
-### Fetch Teams Transcripts
+### Fetch Granola Meetings
 
 ```bash
-chief-of-staff fetch-transcripts -o transcripts/
+chief-of-staff fetch-meetings --hours 24
 ```
 
-Downloads all `.vtt` transcript files from OneDrive to the `transcripts/` directory.
-After fetching, process each new file with the **meeting-processor** skill.
+Fetches meetings from the Granola API for the last N hours. Returns JSON with
+meeting summaries. For a specific note with full transcript:
+
+```bash
+chief-of-staff fetch-meetings --note-id not_xxxx --transcript
+```
+
+After fetching, process new meetings with the **meeting-processor** skill.
+
+### Check Local Inbox
+
+```bash
+chief-of-staff inbox
+```
+
+Checks `~/chief-of-staff-inbox/` for new `.vtt`, `.txt`, or `.md` files not yet
+processed. Returns JSON with file contents (VTT files are auto-cleaned).
+Use this as a fallback for meetings not captured in Granola (ad-hoc calls,
+hallway chats).
 
 ### Fetch Jira Tickets
 

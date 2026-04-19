@@ -12,14 +12,15 @@
 ### 1. Gather Raw Data
 
 ```bash
-chief-of-staff fetch-transcripts -o transcripts/
+chief-of-staff fetch-meetings --hours 24
+chief-of-staff inbox
 chief-of-staff fetch-jira -p PROJ
 chief-of-staff task-sweep memory/follow-ups.md --days 3
 ```
 
 ### 2. Process New Meetings
 
-For each unprocessed transcript in `transcripts/`, use the
+For each new Granola meeting and each new inbox file, use the
 **meeting-processor** skill.
 
 ### 3. Extract Signals

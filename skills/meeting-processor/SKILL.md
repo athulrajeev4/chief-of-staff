@@ -1,21 +1,32 @@
 # Skill: meeting-processor
 
-> Process Teams transcripts into structured intelligence: action items,
-> commitments, risks, and memory updates.
+> Process Granola meetings and inbox notes into structured intelligence:
+> action items, commitments, risks, and memory updates.
 
 ## When to Use
 
-- Heartbeat detects new `.vtt` files in transcripts/
-- Morning brief pipeline triggers transcript processing
+- Heartbeat detects new Granola meetings or inbox files
+- Morning brief pipeline triggers meeting processing
 - User asks to process a specific meeting
 
 ## Processing Pipeline
 
-### Step 1: Clean the transcript
+### Step 1: Get meeting content
+
+For Granola meetings, use the meeting summary from `fetch-meetings` output.
+For richer analysis, fetch the full transcript:
+
+```bash
+chief-of-staff fetch-meetings --note-id not_xxxx --transcript
+```
+
+For inbox `.vtt` files, clean the transcript:
 
 ```bash
 chief-of-staff parse-vtt <file.vtt>
 ```
+
+For inbox `.txt` or `.md` files, use the content directly from `inbox` output.
 
 ### Step 2: Extract structured information
 

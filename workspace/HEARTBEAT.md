@@ -6,9 +6,9 @@ tasks:
   interval: 30m
   prompt: "Run `chief-of-staff fetch-jira --blockers`. If any NEW blocked tickets since last check, alert with ticket key, who's blocked, and what's needed. Otherwise HEARTBEAT_OK."
 
-- name: transcript-check
+- name: meeting-check
   interval: 2h
-  prompt: "Run `chief-of-staff fetch-transcripts -o transcripts`. If new transcripts found, process them using the meeting-processor skill. Otherwise HEARTBEAT_OK."
+  prompt: "Run `chief-of-staff fetch-meetings --hours 4` and `chief-of-staff inbox`. If new meetings or inbox files found, process them using the meeting-processor skill. Otherwise HEARTBEAT_OK."
 
 - name: follow-up-radar
   interval: 4h

@@ -205,7 +205,7 @@ chief-of-staff/
 │   ├── cli.py                        # CLI entry point, subcommand routing
 │   ├── granola_client.py             # Granola REST API client (list_notes, get_note)
 │   ├── jira_client.py                # Jira REST API client (read-only, POST /search/jql)
-│   ├── local_transcripts.py          # Local inbox manager (~~/chief-of-staff-inbox/)
+│   ├── local_transcripts.py          # Local inbox manager (~/chief-of-staff-inbox/)
 │   ├── vtt_parser.py                 # WebVTT transcript cleaner
 │   ├── task_sweep.py                 # Follow-up overdue scanner + pattern detection
 │   └── jira_webhook.py               # Jira webhook payload parser
@@ -214,7 +214,7 @@ chief-of-staff/
 │   ├── test_granola_client.py        # 13 tests: auth, pagination, transcripts, errors
 │   ├── test_jira_client.py           # 9 tests: fetch, filter, pagination, auth, no-startAt
 │   ├── test_vtt_parser.py            # 9 tests: headers, timestamps, speakers, edge cases
-│   ├── test_task_sweep.py            # 12 tests: parse, overdue, due_soon, patterns
+│   ├── test_task_sweep.py            # 13 tests: parse, overdue, due_soon, patterns
 │   ├── test_jira_webhook.py          # 7 tests: status change, blocker, malformed
 │   └── test_integration.py           # 4 tests: end-to-end pipeline
 │

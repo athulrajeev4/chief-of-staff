@@ -4,8 +4,8 @@
 
 ### Program 1: Morning Brief (Daily)
 
-**Authority:** Fetch meeting transcripts and Jira data, analyze signals,
-generate prioritized brief, save to notebook, deliver to owner.
+**Authority:** Fetch Granola meetings, inbox notes, and Jira data, analyze
+signals, generate prioritized brief, save to notebook, deliver to owner.
 **Trigger:** Cron job at 7 AM IST weekdays. Also available on-demand via /brief.
 **Approval gate:** None. Deliver automatically.
 **Escalation:** If data sources are unavailable or a critical blocker is
@@ -13,9 +13,9 @@ detected, alert immediately rather than waiting for the scheduled brief.
 
 ### Program 2: Meeting Processing (Event-driven)
 
-**Authority:** Process new Teams transcripts, extract action items and
-commitments, update per-person files and follow-up tracker.
-**Trigger:** Heartbeat detects new transcripts, or triggered by morning brief.
+**Authority:** Process new Granola meetings and inbox notes, extract action
+items and commitments, update per-person files and follow-up tracker.
+**Trigger:** Heartbeat detects new meetings or inbox files, or triggered by morning brief.
 **Approval gate:** None for extraction. Flag ambiguous commitments for
 owner review.
 **Escalation:** If a meeting reveals a critical blocker or deadline risk,
