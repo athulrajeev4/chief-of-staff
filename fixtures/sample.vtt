@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:01.000 --> 00:00:05.000
+Rahul: I'll send the API spec tomorrow.
+
+2
+00:00:06.000 --> 00:00:10.000
+PM: We need this before Friday. The frontend team is waiting on it.
+
+3
+00:00:11.000 --> 00:00:15.000
+Eng: We're blocked until then. Can't start the integration work.
+
+4
+00:00:16.000 --> 00:00:22.000
+PM: Priya, can you review the PRD by Wednesday? I need it before the stakeholder meeting.
+
+5
+00:00:23.000 --> 00:00:28.000
+Priya: Sure, I'll get it done by end of day Wednesday.
+
+6
+00:00:29.000 --> 00:00:35.000
+Rahul: Also, I noticed the auth module tests are failing on main. Someone should look into that.
+
+7
+00:00:36.000 --> 00:00:42.000
+PM: Good catch. Let's not let that slip. Who owns the auth module?
+
+8
+00:00:43.000 --> 00:00:48.000
+Eng: That's technically Deepak's area but he's on leave this week.
+
+9
+00:00:49.000 --> 00:00:55.000
+PM: OK, we need a backup plan. Rahul, can you take a quick look if Deepak isn't back by Thursday?
+
+10
+00:00:56.000 --> 00:01:02.000
+Rahul: Yeah, I can do that as a fallback.

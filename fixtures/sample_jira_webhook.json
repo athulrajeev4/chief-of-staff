@@ -1,0 +1,29 @@
+{
+    "webhookEvent": "jira:issue_updated",
+    "issue_event_type_name": "issue_generic",
+    "timestamp": 1713000000000,
+    "issue": {
+        "key": "PROJ-102",
+        "fields": {
+            "summary": "Frontend integration with auth API",
+            "status": {
+                "name": "Blocked"
+            },
+            "assignee": {
+                "displayName": "Amit"
+            },
+            "priority": {
+                "name": "High"
+            }
+        }
+    },
+    "changelog": {
+        "items": [
+            {
+                "field": "status",
+                "fromString": "In Progress",
+                "toString": "Blocked"
+            }
+        ]
+    }
+}

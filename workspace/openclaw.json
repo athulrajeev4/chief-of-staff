@@ -1,0 +1,50 @@
+{
+  "agents": {
+    "defaults": {
+      "heartbeat": {
+        "every": "30m",
+        "target": "telegram",
+        "lightContext": true,
+        "activeHours": {
+          "start": "08:00",
+          "end": "22:00",
+          "timezone": "Asia/Kolkata"
+        }
+      },
+      "memory": {
+        "dreaming": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  "hooks": {
+    "enabled": true,
+    "token": "REPLACE_WITH_SECRET_TOKEN",
+    "path": "/hooks",
+    "internal": {
+      "enabled": true,
+      "entries": {
+        "session-memory": { "enabled": true },
+        "boot-md": { "enabled": true }
+      }
+    }
+  },
+  "skills": {
+    "entries": {
+      "chief-of-staff-fetch": {
+        "enabled": true,
+        "env": {
+          "GRANOLA_API_KEY": "REPLACE",
+          "JIRA_BASE_URL": "REPLACE",
+          "JIRA_EMAIL": "REPLACE",
+          "JIRA_API_TOKEN": "REPLACE"
+        }
+      },
+      "pm-notebook": { "enabled": true },
+      "meeting-processor": { "enabled": true },
+      "morning-brief": { "enabled": true },
+      "kaizen": { "enabled": true }
+    }
+  }
+}

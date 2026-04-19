@@ -1,0 +1,48 @@
+[
+    {
+        "key": "PROJ-101",
+        "summary": "Implement user authentication API",
+        "status": "In Progress",
+        "assignee": "Rahul",
+        "priority": "High",
+        "days_in_status": 5,
+        "labels": ["backend", "auth"]
+    },
+    {
+        "key": "PROJ-102",
+        "summary": "Frontend integration with auth API",
+        "status": "Blocked",
+        "assignee": "Amit",
+        "priority": "High",
+        "days_in_status": 2,
+        "labels": ["frontend", "auth"],
+        "blocked_by": "PROJ-101"
+    },
+    {
+        "key": "PROJ-103",
+        "summary": "PRD review for v2 features",
+        "status": "In Review",
+        "assignee": "Priya",
+        "priority": "Medium",
+        "days_in_status": 1,
+        "labels": ["product"]
+    },
+    {
+        "key": "PROJ-104",
+        "summary": "Update onboarding flow copy",
+        "status": "To Do",
+        "assignee": "Neha",
+        "priority": "Low",
+        "days_in_status": 0,
+        "labels": ["design", "copy"]
+    },
+    {
+        "key": "PROJ-105",
+        "summary": "Fix auth module test failures on main",
+        "status": "To Do",
+        "assignee": null,
+        "priority": "High",
+        "days_in_status": 3,
+        "labels": ["backend", "auth", "bug"]
+    }
+]

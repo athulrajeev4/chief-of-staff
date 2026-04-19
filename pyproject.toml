@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chief-of-staff"
+version = "0.1.0"
+description = "OpenClaw Chief of Staff — autonomous PM assistant with Granola + Jira integration"
+requires-python = ">=3.11"
+dependencies = [
+    "requests",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "responses",
+]
+
+[project.scripts]
+chief-of-staff = "chief_of_staff.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chief_of_staff"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
