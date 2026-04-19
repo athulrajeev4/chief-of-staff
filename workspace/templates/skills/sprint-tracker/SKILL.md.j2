@@ -1,0 +1,64 @@
+# Skill: sprint-tracker
+
+> Track sprint health across teams: velocity, at-risk items, scope changes.
+
+## When to Use
+
+- Daily sprint pulse (heartbeat)
+- Morning brief sprint section
+- On-demand sprint check via `/sprint`
+
+## Teams
+
+Configured teams: {{ config.jira.teams | join(", ") }}
+
+## Pipeline
+
+### 1. Fetch Sprint Data
+
+```bash
+chief-of-staff sprint-status
+```
+
+Returns per-team JSON: tickets, story points, status distribution, at-risk items.
+
+### 2. Analyze Sprint Health
+
+For each team, assess:
+- **Completion rate**: story points done / total. Flag if <50% with <3 days left.
+- **At-risk items**: tickets still in To Do or Blocked with <3 days to sprint end.
+- **Overloaded assignees**: anyone with >3 in-progress items.
+- **Scope changes**: compare ticket count vs sprint start (if tracked in `memory/sprints/`).
+
+### 3. Compare Against Velocity
+
+Read previous sprint data from `memory/sprints/` to detect trends:
+- Velocity increasing, stable, or declining?
+- Predictability: planned vs completed over last 3 sprints.
+
+### 4. Generate Sprint Snapshot
+
+Save to `memory/sprints/YYYY-MM-DD.md`:
+
+```markdown
+## Sprint: [Sprint Name] — Day X of Y
+
+### {{ config.jira.teams[0] if config.jira.teams else "Team" }}
+- Total: N stories (M points)
+- Done: X | In Progress: Y | To Do: Z
+- At risk: [list]
+- Blockers: [list]
+
+### [Next team...]
+```
+
+### 5. Flag Urgency
+
+If any team has >30% at-risk items with <3 days left, alert immediately.
+If same items have been in-progress >5 days, flag as stalled.
+
+## Quality Checks
+
+- Every at-risk item must name the assignee and why it's at risk.
+- Never report raw numbers without context ("5 items in To Do" means nothing without "out of 12, with 2 days left").
+- Compare against last sprint to add trend context.

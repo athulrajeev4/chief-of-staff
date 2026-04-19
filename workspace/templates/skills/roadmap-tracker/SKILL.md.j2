@@ -1,0 +1,79 @@
+# Skill: roadmap-tracker
+
+> Track JPD ideas, prioritization changes, and roadmap timeline shifts.
+
+## When to Use
+
+- Weekly roadmap review
+- Morning brief roadmap section
+- On-demand via `/roadmap`
+
+## Data Source
+
+Jira Product Discovery project: **{{ config.jpd.project }}**
+
+Tracked fields: impact, effort, confidence scores.
+
+## Pipeline
+
+### 1. Fetch Roadmap Ideas
+
+```bash
+chief-of-staff fetch-roadmap
+```
+
+Returns all ideas with prioritization scores.
+
+### 2. Detect Changes
+
+```bash
+chief-of-staff fetch-roadmap --changed-since 7
+```
+
+For each changed idea, identify:
+- **Status changes**: idea moved from Backlog to In Progress, or vice versa
+- **Score changes**: impact, effort, or confidence scores shifted
+- **New ideas**: recently added to the roadmap
+
+### 3. Cross-Reference
+{% if config.features.sprint_tracking %}
+- Check if in-progress ideas have corresponding delivery tickets in sprint
+- Flag ideas marked "In Progress" with no sprint tickets ("roadmap says active, but no work is scheduled")
+{% endif %}
+{% if config.features.customer_feedback %}
+- Match ideas against customer signal themes ("Idea X aligns with 15 customer requests this month")
+- Flag highly-requested features that aren't on the roadmap
+{% endif %}
+
+### 4. Track Timeline
+
+Compare current roadmap state against previous snapshots in `memory/roadmap/`:
+- Which ideas moved forward? Which stalled?
+- Any priority reshuffling?
+- Timeline slips: ideas that were scheduled for this quarter but haven't started?
+
+### 5. Save Snapshot
+
+Save to `memory/roadmap/YYYY-MM-DD.md`:
+
+```markdown
+## Roadmap Snapshot — [Date]
+
+### Priority Changes
+- [Idea] moved from [old status] to [new status]
+
+### At Risk
+- [Idea]: scheduled for Q2 but no delivery tickets
+
+### New Ideas
+- [Idea]: added with impact=X, effort=Y
+
+### Customer Alignment
+- [Idea] matches [N] customer requests
+```
+
+## Quality Checks
+
+- Every roadmap flag must name the specific idea and its status.
+- "Stalled" means no activity in >2 weeks, not just "not done yet."
+- Always cross-reference with delivery reality, not just what JPD says.

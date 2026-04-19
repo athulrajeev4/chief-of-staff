@@ -1,0 +1,39 @@
+# Heartbeat
+
+tasks:
+
+- name: jira-blocker-scan
+  interval: 30m
+  prompt: "Run `chief-of-staff fetch-jira --blockers`. If any NEW blocked tickets since last check, alert with ticket key, who's blocked, and what's needed. Otherwise HEARTBEAT_OK."
+
+- name: meeting-check
+  interval: 2h
+  prompt: "Run `chief-of-staff fetch-meetings --hours 4` and `chief-of-staff inbox`. If new meetings or inbox files found, process them using the meeting-processor skill. Otherwise HEARTBEAT_OK."
+
+- name: follow-up-radar
+  interval: 4h
+  prompt: "Run `chief-of-staff task-sweep memory/follow-ups.md --days 1`. If any critical follow-ups are due today or overdue, alert. Otherwise HEARTBEAT_OK."
+{% if config.features.sprint_tracking %}
+
+- name: sprint-check
+  interval: 4h
+  prompt: "Run `chief-of-staff sprint-status`. Flag any items that have been in-progress for >3 days or any team with >30% at-risk items. Otherwise HEARTBEAT_OK."
+{% endif %}
+{% if config.features.competitive_intel %}
+
+- name: competitive-scan
+  interval: 24h
+  prompt: "Run `chief-of-staff competitive-scan`. If any significant competitor updates detected, summarize and alert. Otherwise HEARTBEAT_OK."
+{% endif %}
+{% if config.features.customer_feedback %}
+
+- name: feedback-pulse
+  interval: 24h
+  prompt: "Run `chief-of-staff feedback-summary --days 1`. If any emerging themes or critical issues detected, alert. Otherwise HEARTBEAT_OK."
+{% endif %}
+
+# General
+
+- Keep alerts concise: who, what, action needed.
+- Do not repeat alerts from the same heartbeat cycle.
+- Late night (23:00-08:00): only alert for critical blockers.

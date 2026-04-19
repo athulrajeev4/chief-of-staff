@@ -1,0 +1,89 @@
+# Skill: customer-signals
+
+> Aggregate customer feedback, cluster into themes, detect trends, extract feature requests.
+
+## When to Use
+
+- Weekly customer signal digest (cron: {{ config.delivery.customer_digest }} {{ config.user.timezone }})
+- Daily feedback pulse (heartbeat)
+- On-demand via `/feedback`
+
+## Data Sources
+
+{% for it in config.jira.customer_feedback.issue_types %}
+- **{{ it.name }}** ({{ it.label }}): signal type = {{ it.signal_type }}
+{% endfor %}
+
+## Pipeline
+
+### 1. Fetch Feedback
+
+```bash
+chief-of-staff fetch-feedback --days 7
+```
+
+Returns JSON with tickets from all configured issue types, tagged with `signal_type`.
+
+### 2. Cluster by Signal Type
+
+**Support signals** (signal_type = "support"):
+- Cluster by product area / component
+- Identify recurring problems ("same error across 5 tickets")
+- Detect severity spikes ("onboarding failures doubled this week")
+- Flag critical issues that need immediate attention
+
+**Feedback signals** (signal_type = "feedback"):
+- Cluster into feature request themes
+- Count demand per theme ("15 customers asked for X")
+- Extract sentiment per theme (frustrated, neutral, enthusiastic)
+- Identify most-requested capabilities
+
+### 3. Detect Trends
+
+Compare against previous digests in `memory/signals/`:
+- Week-over-week: are any themes growing or shrinking?
+- New themes: anything that appeared this week for the first time?
+- Resolved themes: previously hot issues that went quiet?
+
+### 4. Cross-Reference
+{% if config.features.roadmap_jpd %}
+- Map feature requests to JPD roadmap ideas ("customers want X — it is/isn't on the roadmap")
+{% endif %}
+{% if config.features.sprint_tracking %}
+- Map support problems to sprint tickets ("known issue, fix is in current sprint" vs "no ticket exists")
+{% endif %}
+
+### 5. Generate Weekly Digest
+
+Save to `memory/signals/YYYY-WNN.md`:
+
+```markdown
+## Customer Signal Digest — Week of [date]
+
+### Emerging Themes
+1. **[Theme]** (N tickets, trend)
+   - Sentiment: ...
+   - Pattern: ...
+   - Feature request: ...
+
+### Top Feature Requests
+1. ...
+
+### Support Hot Spots
+1. ...
+
+### Sentiment Summary
+- Overall: ...
+- By product area: ...
+```
+
+### 6. Flag Urgency
+
+If a new theme appears with >5 tickets in one week, alert immediately.
+If sentiment shifts sharply negative for a product area, alert.
+
+## Quality Checks
+
+- Every theme must cite specific ticket counts, not vague impressions.
+- Distinguish between "customers want X" (feature request) and "X is broken" (bug).
+- Always include trend context ("up 60% from last week" is more useful than "12 tickets").

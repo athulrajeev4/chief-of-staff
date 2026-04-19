@@ -1,0 +1,65 @@
+# Tools
+
+## chief-of-staff CLI
+
+Python CLI for deterministic operations. Installed at `~/bin/chief-of-staff`.
+
+### Core Commands
+- `chief-of-staff fetch-meetings --hours N` -- Fetch meetings from the last N hours
+- `chief-of-staff fetch-meetings --after YYYY-MM-DD` -- Fetch meetings after a date
+- `chief-of-staff fetch-meetings --before YYYY-MM-DD` -- Fetch meetings before a date
+- `chief-of-staff fetch-meetings --note-id not_xxxx` -- Fetch a specific note by ID
+- `chief-of-staff fetch-meetings --note-id not_xxxx --transcript` -- Fetch with full transcript
+- `chief-of-staff inbox` -- Check ~/chief-of-staff-inbox/ for new local meeting notes
+- `chief-of-staff fetch-jira -p <PROJECT>` -- Fetch Jira tickets for a project
+- `chief-of-staff fetch-jira --jql "<query>"` -- Fetch with raw JQL
+- `chief-of-staff fetch-jira --blockers` -- Fetch blocked tickets only
+- `chief-of-staff parse-vtt <file>` -- Clean a VTT transcript file
+- `chief-of-staff task-sweep <follow-ups.md> --days N` -- Scan follow-ups for overdue items
+- `echo '{}' | chief-of-staff webhook-parse` -- Parse Jira webhook payload from stdin
+{% if config.features.sprint_tracking %}
+
+### Sprint Tracking
+- `chief-of-staff sprint-status` -- Sprint status for all configured teams
+- `chief-of-staff sprint-status --team "<team>"` -- Sprint status for a specific team
+{% endif %}
+{% if config.features.customer_feedback %}
+
+### Customer Feedback
+- `chief-of-staff feedback-summary` -- Weekly customer feedback digest
+- `chief-of-staff feedback-summary --days N` -- Feedback from the last N days
+{% endif %}
+{% if config.features.competitive_intel %}
+
+### Competitive Intelligence
+- `chief-of-staff competitive-scan` -- Scan all configured competitor sources
+- `chief-of-staff competitive-scan --competitor "<name>"` -- Scan a specific competitor
+{% endif %}
+{% if config.features.confluence %}
+
+### Confluence
+- `chief-of-staff confluence-search --query "<CQL>"` -- Search Confluence
+- `chief-of-staff confluence-page --id <page_id>` -- Fetch a specific page
+{% endif %}
+{% if config.features.roadmap_jpd %}
+
+### Roadmap (JPD)
+- `chief-of-staff roadmap-ideas` -- List all ideas from JPD
+- `chief-of-staff roadmap-ideas --status "<status>"` -- Filter ideas by status
+{% endif %}
+{% if config.features.decision_log %}
+
+### Decision Log
+- `chief-of-staff decisions` -- Show recent decisions
+- `chief-of-staff decisions --days N` -- Decisions from the last N days
+{% endif %}
+
+## Memory Search
+
+Use `memory_search` for semantic queries across the full notebook.
+Use `memory_get` to read specific files or line ranges.
+
+## Browser
+
+Available for kaizen research. Can browse ClawHub, OpenClaw community,
+and external documentation.

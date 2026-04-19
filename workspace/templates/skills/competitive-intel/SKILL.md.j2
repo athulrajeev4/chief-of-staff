@@ -1,0 +1,82 @@
+# Skill: competitive-intel
+
+> Monitor competitors for product launches, feature updates, and strategic signals.
+
+## When to Use
+
+- Daily competitive scan (heartbeat)
+- Morning brief competitive section
+- On-demand via `/competitive`
+
+## Competitors
+
+{% for c in config.competitors %}
+- **{{ c.name }}** ({{ c.segments | join(", ") }})
+  {% for url_type, url in c.urls.items() %}- {{ url_type }}: {{ url }}
+  {% endfor %}
+{% endfor %}
+
+## Pipeline
+
+### 1. Gather Context
+{% if config.features.confluence %}
+Read existing competitive analysis from Confluence:
+
+```bash
+chief-of-staff fetch-confluence --label {{ config.confluence.labels.get("competitive", "competitive-intel") }}
+```
+
+This gives you baseline knowledge before scanning for new updates.
+{% endif %}
+
+### 2. Fetch Competitor Config
+
+```bash
+chief-of-staff fetch-competitor --list
+```
+
+### 3. Scan Competitor Sources
+
+For each competitor, use the **browser tool** to check their configured URLs:
+- Changelogs: look for new entries since last check
+- Blog posts: scan for product announcements, feature launches, partnership news
+- Pricing pages: detect changes
+
+Compare against last known state in `memory/competitors/{name}.md`.
+
+### 4. Classify Significance
+
+- **Major** (immediate alert): new product launch, acquisition, major pricing change, direct competitive feature
+- **Notable** (include in brief): new feature, partnership, executive hire, funding round
+- **Minor** (log only): blog thought-leadership, minor UI changes, routine updates
+
+### 5. Detect Strategic Signals
+
+Look for patterns beyond individual updates:
+- Hiring patterns on careers pages (many ML engineer roles = AI push)
+- Frequency of updates (acceleration = heavy investment)
+- Feature convergence with {{ config.user.company }}'s roadmap
+
+### 6. Update Memory
+
+For each competitor with updates, append to `memory/competitors/{name}.md`:
+
+```markdown
+### [Date] — [Significance Level]
+- **What:** [description]
+- **Source:** [URL]
+- **Implication:** [what this means for {{ config.user.company }}]
+```
+
+### 7. Alert or Queue
+
+- Major events: alert immediately with context
+- Notable events: include in next morning brief
+- Minor events: log in memory only
+
+## Quality Checks
+
+- Every competitive update must include the source URL.
+- Every update must include an implication ("so what?").
+- Don't report noise. "New blog post about remote work" is not competitive intelligence.
+- Focus on product and strategy signals, not marketing content.

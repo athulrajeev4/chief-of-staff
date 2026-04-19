@@ -1,70 +1,69 @@
 # Chief of Staff
 
-An autonomous PM assistant built on [OpenClaw](https://openclaw.ai). Pulls meeting notes from [Granola](https://granola.ai) and tickets from Jira, generates daily prioritized briefs, tracks follow-ups, alerts on blockers in real-time, and improves itself weekly.
+An autonomous PM assistant built on [OpenClaw](https://openclaw.ai). Integrates with Granola (meetings), Jira (tickets, sprints, customer feedback), Confluence (documentation), and Jira Product Discovery (roadmap). Configurable for any PM — plug in your context and go.
 
-## How It Works
-
-There are two layers: **Python** and **OpenClaw**. Python handles deterministic plumbing — API calls, data parsing, date math. OpenClaw handles all reasoning — signal extraction, prioritization, risk detection, memory management, self-improvement. The agent runs autonomously with persistent standing orders, a structured memory system, and five skills that define its standard operating procedures.
-
-### Data Flow
+## Architecture
 
 ```
-Granola (meetings) ──┐
-                     ├──▶ Python CLI ──▶ JSON ──▶ OpenClaw Agent ──▶ Brief / Alerts
-Jira (tickets) ──────┘                              │
-                                                     ▼
-                                              Memory System
-                                         (people, projects, follow-ups)
+chief-of-staff.yaml          ──▶  generator.py  ──▶  OpenClaw Workspace
+(your config)                     (Jinja2)           (AGENTS.md, TOOLS.md, skills/, etc.)
+
+Granola (meetings)  ──┐
+Jira (tickets)      ──┤
+Confluence (docs)   ──┼──▶  Python CLI  ──▶  JSON  ──▶  OpenClaw Agent  ──▶  Briefs / Alerts
+JPD (roadmap)       ──┤                                      │
+Competitors (web)   ──┘                                      ▼
+                                                       Memory System
+                                                  (sprints, signals, decisions, ...)
 ```
 
-### Meeting Notes: Two Access Paths
-
-| Path | Method | Use Case |
-|------|--------|----------|
-| **Granola REST API** | `chief-of-staff fetch-meetings` CLI | Deterministic pipelines (morning brief, heartbeat checks) |
-| **Granola MCP** | OpenClaw MCP protocol | Conversational queries ("What did Sam say about the roadmap?") |
-
-The local inbox (`~/chief-of-staff-inbox/`) serves as a fallback for notes not captured in Granola (ad-hoc calls, hallway chats). Drop `.vtt`, `.txt`, or `.md` files there and the agent picks them up.
+Two layers: **Python** handles deterministic plumbing (API calls, data parsing). **OpenClaw** handles all reasoning (signal extraction, prioritization, risk detection, self-improvement). A central YAML config drives everything — workspace files are generated with feature flags, so only what you've enabled gets deployed.
 
 ## What the Agent Does
 
-### Program 1: Morning Brief (daily, 7 AM IST weekdays)
+### Always-On Programs
 
-Pulls the last 24h of Granola meetings and Jira tickets, runs a task sweep for overdue follow-ups, and generates a brief with max 3 priorities, risks with concrete impact, and one insight the PM would miss. Saved to `memory/briefs/` and delivered automatically.
+| # | Program | Trigger | What it does |
+|---|---------|---------|-------------|
+| 1 | Morning Brief | Daily 7:00 AM | Pulls meetings, tickets, follow-ups. Generates max-3-priority brief with risks and insights. |
+| 2 | Meeting Processing | Event-driven (2h heartbeat) | Classifies meeting type (sprint, roadmap, 1:1, standup), extracts action items, decisions, dependencies. Updates memory. |
+| 3 | Follow-up Tracking | Every 4h | Monitors overdue commitments. Flags patterns when the same person is repeatedly late. |
+| 4 | Kaizen | Friday 6 PM | Self-improvement loop. Reviews friction patterns, proposes changes. Can auto-update heartbeats. |
 
-### Program 2: Meeting Processing (event-driven)
+### Feature Programs (enabled via config)
 
-When the heartbeat detects new Granola meetings (every 2h) or new inbox files, the agent extracts action items, commitments, and decisions. Updates per-person files (`memory/people/`), per-project files (`memory/projects/`), and the follow-up tracker (`memory/follow-ups.md`).
-
-### Program 3: Follow-up Tracking (continuous, every 4h)
-
-Monitors `memory/follow-ups.md` for overdue items. Escalates when items are 3+ days overdue. Flags patterns when the same person is repeatedly late.
-
-### Program 4: Kaizen (weekly, Friday 6 PM IST)
-
-Self-improvement loop. The agent reviews friction patterns from the week, researches improvements, and proposes changes. It can autonomously update `HEARTBEAT.md` but needs owner approval for skill or standing order changes.
+| # | Program | Trigger | What it does |
+|---|---------|---------|-------------|
+| 5 | Sprint Tracking | Daily 8:30 AM | Per-team sprint health: completion %, at-risk items, velocity trends, overloaded assignees. |
+| 6 | Customer Feedback | Monday 8:00 AM | Clusters IPEAS/VOC tickets into themes, detects emerging issues, extracts feature requests with sentiment. |
+| 7 | Competitive Intel | Daily 9:00 AM | Monitors competitor changelogs and blogs via browser. Classifies significance. Alerts on major moves. |
+| 8 | Documentation Sync | Daily (with brief) | Reads PRDs and competitive docs from Confluence. |
+| 9 | Roadmap Tracking | Weekly | Tracks JPD ideas, detects priority/score changes, cross-references with sprint and customer signals. |
+| 10 | Decision Log | After every meeting | Scans transcripts for decisions. Records who, what, when, context, rejected alternatives. |
 
 ### Heartbeat Checks
 
 | Check | Interval | What it does |
-|-------|----------|--------------|
-| `jira-blocker-scan` | 30 min | Runs `fetch-jira --blockers`, alerts on new blocked tickets |
-| `meeting-check` | 2 hours | Runs `fetch-meetings --hours 4` + `inbox`, processes new meetings |
-| `follow-up-radar` | 4 hours | Runs `task-sweep`, alerts on critical overdue items |
+|-------|----------|-------------|
+| `jira-blocker-scan` | 30 min | Alerts on new blocked tickets |
+| `meeting-check` | 2 hours | Processes new Granola meetings and inbox files |
+| `follow-up-radar` | 4 hours | Alerts on overdue follow-ups |
+| `sprint-check` | 4 hours | Flags at-risk sprint items |
+| `competitive-scan` | 24 hours | Scans competitor URLs for updates |
+| `feedback-pulse` | 24 hours | Detects emerging customer feedback themes |
 
 ## Quick Start
 
-### 1. Clone and Install Python Dependencies
+### 1. Install
 
 ```bash
-git clone <repo-url> chief-of-staff
+git clone https://github.com/athulrajeev4/chief-of-staff.git
 cd chief-of-staff
-uv venv --python 3.13
-source .venv/bin/activate
-uv pip install -e ".[dev]"
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
 ```
 
-Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/). Dependencies: `requests`, `python-dotenv`.
+Requires Python 3.11+. Dependencies: `requests`, `python-dotenv`, `pyyaml`, `jinja2`.
 
 ### 2. Configure API Keys
 
@@ -72,227 +71,244 @@ Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/). Dependencies: `req
 cp .env.example .env
 ```
 
-Edit `.env` with your credentials:
+Fill in your credentials:
+
+| Variable | Where to get it |
+|----------|----------------|
+| `GRANOLA_API_KEY` | Granola desktop app → Settings → Connectors → API keys |
+| `JIRA_BASE_URL` | `https://yourcompany.atlassian.net` |
+| `JIRA_EMAIL` | Your Atlassian email |
+| `JIRA_API_TOKEN` | [Atlassian API tokens](https://id.atlassian.com/manage-profile/security/api-tokens) — use a classic (unscoped) token |
+
+Jira credentials also cover Confluence and JPD (same Atlassian auth).
+
+### 3. Configure Your Context
+
+**Option A: Interactive wizard**
 
 ```bash
-# Granola API — meeting notes + transcripts
-# Generate at: Granola desktop app → Settings → Connectors → API keys → Create new key
-# Requires Business or Enterprise plan
-GRANOLA_API_KEY=grn_your_key_here
-
-# Jira REST API — read-only ticket access
-# Generate at: https://id.atlassian.com/manage-profile/security/api-tokens
-# Use a classic (unscoped) API token, not a scoped one
-JIRA_BASE_URL=https://yourcompany.atlassian.net
-JIRA_EMAIL=your.email@company.com
-JIRA_API_TOKEN=your_token_here
+chief-of-staff init
 ```
 
-### 3. Run Tests
+Walks you through name, company, feature selection, and auto-deploys.
+
+**Option B: Edit the YAML directly**
+
+Edit `chief-of-staff.yaml` with your details. Use `discover-fields` to find Jira custom field IDs:
 
 ```bash
-pytest -v
+chief-of-staff discover-fields
 ```
 
-55 tests covering all modules (Granola client, Jira client, VTT parser, task sweep, webhook parser, integration).
+This queries your Jira instance and prints the Team field ID, JPD project keys, and scoring field IDs.
 
-### 4. Install OpenClaw
+### 4. Deploy Workspace
+
+```bash
+chief-of-staff deploy
+```
+
+Generates all OpenClaw workspace files (`AGENTS.md`, `TOOLS.md`, `HEARTBEAT.md`, skills, memory directories) tailored to your config, and deploys them to `~/.openclaw/workspace/`.
+
+Preview without writing:
+
+```bash
+chief-of-staff deploy --dry-run
+```
+
+### 5. Install OpenClaw
 
 ```bash
 curl -fsSL https://openclaw.ai/install.sh | bash
 openclaw onboard --install-daemon
 ```
 
-During onboarding, select a model provider (Gemini, OpenAI, etc.) and configure channels.
-
-### 5. Register Granola MCP
+### 6. Run Tests
 
 ```bash
-openclaw mcp set granola '{"url":"https://mcp.granola.ai/mcp","transport":"streamable-http"}'
+pytest -v
 ```
 
-On first use, OpenClaw will open a browser window for Granola OAuth login.
-
-### 6. Deploy Workspace Files
-
-```bash
-# Bootstrap files
-cp workspace/AGENTS.md workspace/SOUL.md workspace/USER.md \
-   workspace/IDENTITY.md workspace/TOOLS.md workspace/BOOT.md \
-   workspace/HEARTBEAT.md workspace/MEMORY.md ~/.openclaw/workspace/
-
-# Memory structure
-cp -r workspace/memory/ ~/.openclaw/workspace/memory/
-
-# OpenClaw config
-cp workspace/openclaw.json ~/.openclaw/openclaw.json
-
-# Skills
-cp -r skills/ ~/.openclaw/workspace/skills/
-```
-
-### 7. Set Up Cron Jobs
-
-**Preferred: OpenClaw Cron UI** (recommended)
-
-Open `http://127.0.0.1:18789` → Cron Jobs → New Job. Create two jobs:
-
-| Job | Expression | Timezone | Prompt |
-|-----|-----------|----------|--------|
-| Morning Brief | `0 7 * * 1-5` | `Asia/Kolkata` | Execute morning brief per standing orders... |
-| Kaizen | `0 18 * * 5` | `Asia/Kolkata` | Execute kaizen program per standing orders... |
-
-Set both to: Session `Isolated`, Wake mode `Now`, What should run `Run assistant task (isolated)`.
-
-**Fallback: system crontab**
-
-```bash
-bash scripts/setup-cron.sh
-```
-
-Uses macOS crontab to open the OpenClaw dashboard with the right prompts. Use this if the OpenClaw CLI has pairing issues.
-
-### 8. Install CLI Globally (optional)
-
-```bash
-mkdir -p ~/bin
-ln -sf "$(pwd)/.venv/bin/chief-of-staff" ~/bin/chief-of-staff
-```
-
-Add `~/bin` to your `PATH` if not already there. This lets the OpenClaw agent call the CLI from any directory.
+217 tests covering all modules.
 
 ## CLI Reference
 
-### Meeting Commands (Granola API)
+### Core Commands
 
 ```bash
-chief-of-staff fetch-meetings --hours 24         # Meetings from the last N hours
-chief-of-staff fetch-meetings --after 2026-04-10  # Meetings after a date
-chief-of-staff fetch-meetings --before 2026-04-12 # Meetings before a date
-chief-of-staff fetch-meetings --note-id not_xxxx  # Fetch a specific note
-chief-of-staff fetch-meetings --note-id not_xxxx --transcript  # With full transcript
-```
-
-All output is JSON. The `fetch-meetings` command calls the [Granola Personal API](https://docs.granola.ai/help-center/sharing/integrations/personal-api) (`GET /v1/notes`). Rate limit: 5 req/s sustained, 25 burst.
-
-### Jira Commands
-
-```bash
-chief-of-staff fetch-jira -p NCX                  # All tickets for a project
+chief-of-staff fetch-meetings --hours 24          # Meetings from the last N hours
+chief-of-staff fetch-meetings --note-id not_xxxx --transcript  # Specific meeting with transcript
+chief-of-staff fetch-jira -p NCX                   # Jira tickets for a project
+chief-of-staff fetch-jira --jql "sprint in openSprints()"     # Custom JQL
 chief-of-staff fetch-jira --blockers               # Blocked tickets only
-chief-of-staff fetch-jira --jql "project = NCX AND sprint in openSprints()"
+chief-of-staff parse-vtt meeting.vtt               # Clean VTT transcript
+chief-of-staff task-sweep follow-ups.md --days 3   # Overdue follow-ups
+chief-of-staff inbox                               # Check local inbox for notes
+echo '{}' | chief-of-staff webhook-parse           # Parse Jira webhook from stdin
 ```
 
-Uses `POST /rest/api/3/search/jql` with `HTTPBasicAuth` and `nextPageToken` pagination. The client is strictly **read-only** — it never creates, updates, or transitions tickets.
-
-### Utility Commands
+### Feature Commands (when enabled)
 
 ```bash
-chief-of-staff parse-vtt meeting.vtt               # Strip timestamps from VTT → clean text
-chief-of-staff task-sweep follow-ups.md --days 3   # Overdue + upcoming follow-ups as JSON
-chief-of-staff inbox                               # Check ~/chief-of-staff-inbox/ for new files
-echo '{}' | chief-of-staff webhook-parse           # Parse Jira webhook payload from stdin
+chief-of-staff sprint-status                       # Sprint health for all teams
+chief-of-staff sprint-status --team "AI Employee"  # Single team
+chief-of-staff sprint-status --format summary      # Human-readable output
+chief-of-staff feedback-summary --days 7           # Customer feedback digest
+chief-of-staff feedback-summary --type IPEAS       # Filter by issue type
+chief-of-staff confluence-search --space AI         # Search Confluence space
+chief-of-staff confluence-search --label prd        # Filter by label
+chief-of-staff confluence-page --id 12345          # Fetch a specific page
+chief-of-staff competitive-scan --list             # List configured competitors
+chief-of-staff competitive-scan --competitor Intercom  # Scan one competitor
+chief-of-staff roadmap-ideas                       # All JPD ideas
+chief-of-staff roadmap-ideas --changed-since 7     # Recently changed ideas
+chief-of-staff decisions --days 30                 # Recent decisions
+chief-of-staff decisions --search "auth API"       # Search decision log
 ```
+
+### Meta Commands
+
+```bash
+chief-of-staff init                                # Interactive setup wizard
+chief-of-staff deploy                              # Generate + deploy workspace
+chief-of-staff deploy --dry-run                    # Preview without writing
+chief-of-staff discover-fields                     # Find Jira custom field IDs
+chief-of-staff discover-fields --all               # Show all custom fields
+```
+
+## Configuration
+
+Everything is driven by `chief-of-staff.yaml`:
+
+```yaml
+user:
+  name: "Your Name"
+  role: "Product Manager"
+  company: "Your Company"
+  timezone: "UTC"
+
+features:
+  sprint_tracking: true       # Program 5: daily sprint health
+  customer_feedback: true     # Program 6: weekly feedback digest
+  competitive_intel: true     # Program 7: daily competitor monitoring
+  confluence: true            # Program 8: documentation sync
+  roadmap_jpd: true           # Program 9: JPD roadmap tracking
+  decision_log: true          # Program 10: decision extraction
+
+integrations:
+  meetings: granola           # granola | fireflies | otter | none
+  tickets: jira               # jira | linear | asana | none
+  docs: confluence            # confluence | notion | google-docs | none
+  messaging: telegram         # telegram | slack | none
+
+jira:
+  projects: ["PROJ"]
+  team_field: "customfield_12345"
+  teams: ["Team Alpha", "Team Beta"]
+  customer_feedback:
+    issue_types:
+      - name: "Bug"
+        label: "Customer-reported bugs"
+        signal_type: "support"
+      - name: "Feature Request"
+        label: "Feature requests"
+        signal_type: "feedback"
+```
+
+Feature flags control which programs, skills, heartbeats, CLI commands, and memory directories are deployed. Disable a feature and its entire footprint disappears from the workspace.
 
 ## Project Structure
 
 ```
 chief-of-staff/
-├── pyproject.toml                    # Build config (hatchling), deps, CLI entry point
+├── chief-of-staff.yaml              # Your configuration
+├── pyproject.toml                    # Build config, deps, CLI entry point
 ├── .env.example                      # API key template
 │
-├── src/chief_of_staff/               # Python modules — deterministic plumbing only
-│   ├── cli.py                        # CLI entry point, subcommand routing
-│   ├── granola_client.py             # Granola REST API client (list_notes, get_note)
-│   ├── jira_client.py                # Jira REST API client (read-only, POST /search/jql)
-│   ├── local_transcripts.py          # Local inbox manager (~/chief-of-staff-inbox/)
-│   ├── vtt_parser.py                 # WebVTT transcript cleaner
-│   ├── task_sweep.py                 # Follow-up overdue scanner + pattern detection
-│   └── jira_webhook.py               # Jira webhook payload parser
+├── src/chief_of_staff/
+│   ├── cli.py                        # Thin loader: registers core + feature commands
+│   ├── config.py                     # YAML config loader with typed accessors
+│   ├── generator.py                  # Jinja2 workspace renderer
+│   ├── core/                         # Always-loaded modules
+│   │   ├── granola_client.py         # Granola REST API
+│   │   ├── jira_client.py            # Jira REST API (read-only)
+│   │   ├── vtt_parser.py             # VTT transcript cleaner
+│   │   ├── task_sweep.py             # Follow-up scanner
+│   │   ├── local_transcripts.py      # Local inbox manager
+│   │   └── jira_webhook.py           # Webhook payload parser
+│   └── features/                     # Plugin modules (loaded by feature flag)
+│       ├── sprint/                   # Sprint tracking (client + commands)
+│       ├── feedback/                 # Customer feedback (client + commands)
+│       ├── confluence/               # Confluence integration (client + commands)
+│       ├── competitive/              # Competitive monitoring (monitor + commands)
+│       ├── roadmap/                  # JPD roadmap (client + commands)
+│       └── decisions/                # Decision log (store + commands)
 │
-├── tests/                            # 55 tests, all TDD (red → green → refactor)
-│   ├── test_granola_client.py        # 13 tests: auth, pagination, transcripts, errors
-│   ├── test_jira_client.py           # 9 tests: fetch, filter, pagination, auth, no-startAt
-│   ├── test_vtt_parser.py            # 9 tests: headers, timestamps, speakers, edge cases
-│   ├── test_task_sweep.py            # 13 tests: parse, overdue, due_soon, patterns
-│   ├── test_jira_webhook.py          # 7 tests: status change, blocker, malformed
-│   └── test_integration.py           # 4 tests: end-to-end pipeline
+├── workspace/templates/              # Jinja2 templates for workspace generation
+│   ├── AGENTS.md.j2                  # Standing orders (conditional programs)
+│   ├── TOOLS.md.j2                   # CLI reference (conditional sections)
+│   ├── HEARTBEAT.md.j2              # Heartbeat checks (conditional tasks)
+│   ├── BOOT.md.j2, USER.md.j2, MEMORY.md.j2, SOUL.md.j2, IDENTITY.md.j2
+│   ├── openclaw.json.j2             # OpenClaw config with skill registry
+│   └── skills/                       # Feature skill templates
+│       ├── sprint-tracker/
+│       ├── customer-signals/
+│       ├── competitive-intel/
+│       └── roadmap-tracker/
 │
-├── fixtures/                         # Sample data for tests
-│   ├── sample.vtt
-│   ├── sample_jira.json
-│   └── sample_jira_webhook.json
+├── skills/                           # Core skills (always deployed)
+│   ├── chief-of-staff-fetch/
+│   ├── meeting-processor/
+│   ├── morning-brief/
+│   ├── pm-notebook/
+│   └── kaizen/
 │
-├── workspace/                        # OpenClaw workspace files (copy to ~/.openclaw/workspace/)
-│   ├── AGENTS.md                     # Standing orders — 4 programs with authority/trigger/escalation
-│   ├── SOUL.md                       # Agent personality — direct, actionable, concise
-│   ├── IDENTITY.md                   # Name (Operator), role, emoji
-│   ├── USER.md                       # Owner profile
-│   ├── TOOLS.md                      # CLI + MCP tool reference for the agent
-│   ├── BOOT.md                       # Startup checklist (task sweep, meeting check, inbox)
-│   ├── HEARTBEAT.md                  # 3 periodic checks (blockers 30m, meetings 2h, follow-ups 4h)
-│   ├── MEMORY.md                     # Curated startup index (agent-maintained, <200 lines)
-│   ├── memory/                       # Structured memory (daily notes, people, projects, follow-ups)
-│   └── openclaw.json                 # OpenClaw config (env vars, skill registry)
-│
-├── skills/                           # OpenClaw skills — agent SOPs (copy to ~/.openclaw/workspace/skills/)
-│   ├── chief-of-staff-fetch/SKILL.md # Data gathering: Granola API + CLI + Jira + inbox
-│   ├── meeting-processor/SKILL.md    # Meeting → action items → memory updates
-│   ├── morning-brief/SKILL.md        # 9-step daily brief generation pipeline
-│   ├── pm-notebook/SKILL.md          # Memory management rules and conventions
-│   └── kaizen/SKILL.md               # Weekly self-improvement loop
-│
-└── scripts/
-    └── setup-cron.sh                 # Cron job installer (morning brief + kaizen)
+└── tests/                            # 217 tests
+    ├── test_config.py, test_generator.py, test_init_deploy.py, test_plugin_discovery.py
+    ├── test_granola_client.py, test_jira_client.py, test_vtt_parser.py, ...
+    └── features/                     # Per-feature test suites
+        ├── test_sprint.py, test_feedback.py, test_confluence.py
+        ├── test_competitive.py, test_roadmap.py, test_decisions.py
 ```
 
-## OpenClaw Workspace Files Explained
+## Plugin Architecture
 
-These files live at `~/.openclaw/workspace/` and define how the autonomous agent behaves:
+Each feature is a self-contained package under `features/`. No feature imports from another feature — they only import from `core/` and `config`. This means:
 
-| File | Purpose |
-|------|---------|
-| `AGENTS.md` | **Standing Orders.** Defines 4 programs (morning brief, meeting processing, follow-up tracking, kaizen) with explicit authority, triggers, approval gates, and escalation rules. Contains red lines: Jira is read-only, no external messages without approval. |
-| `SOUL.md` | **Personality.** Direct, no-fluff voice. Max 3 priorities. Every risk has concrete impact. Every follow-up names a person and deadline. |
-| `IDENTITY.md` | Agent name ("Operator"), role, emoji. |
-| `USER.md` | Owner context so the agent knows who it serves. |
-| `TOOLS.md` | Reference card for all available tools — CLI commands, MCP tools, memory search, browser. |
-| `BOOT.md` | Startup checklist run on every new session: task sweep, meeting check, inbox check. |
-| `HEARTBEAT.md` | Periodic background tasks with intervals and prompts. Three checks: Jira blockers (30m), new meetings (2h), overdue follow-ups (4h). |
-| `MEMORY.md` | Living startup index maintained by the agent. Summaries of active priorities, key people, risks, and decisions. |
+- Features can be developed in parallel without merge conflicts
+- Disabling a feature via config cleanly removes all its touchpoints
+- Adding a new feature is just creating a new `features/<name>/` package
+
+Every feature package exports one function: `register_commands(subparsers, config)`.
 
 ## Memory System
 
-The agent maintains a structured memory under `~/.openclaw/workspace/memory/`:
-
 ```
 memory/
-├── YYYY-MM-DD.md          # Daily log — raw events, meetings processed, alerts sent
-├── follow-ups.md          # Active follow-ups: who, what, when, status
-├── people/
-│   └── <name>.md          # Per-person: commitments, reliability patterns, context
-├── projects/
-│   └── <name>.md          # Per-project: status, risks, decisions, stakeholders
-├── briefs/
-│   └── YYYY-MM-DD.md      # Archived daily briefs
-└── kaizen/
-    └── YYYY-MM-DD.md      # Weekly improvement proposals
+├── YYYY-MM-DD.md       # Daily log (always)
+├── follow-ups.md       # Active commitments (always)
+├── people/             # Per-person context (always)
+├── projects/           # Per-project status (always)
+├── briefs/             # Archived daily briefs (always)
+├── kaizen/             # Weekly improvement notes (always)
+├── sprints/            # Sprint snapshots (if sprint_tracking)
+├── signals/            # Customer feedback digests (if customer_feedback)
+├── competitors/        # Per-competitor profiles (if competitive_intel)
+├── roadmap/            # Roadmap snapshots (if roadmap_jpd)
+└── decisions/          # Decision records (if decision_log)
 ```
-
-`MEMORY.md` at the workspace root is a curated index (under 200 lines) that the agent reads on startup for fast context loading. It is periodically synthesized from daily notes.
 
 ## Architecture Decisions
 
 | Decision | Rationale |
 |----------|-----------|
-| Python for plumbing only | API calls, parsing, and date math are deterministic. No LLM needed for these. Keeps costs down and behavior predictable. |
-| OpenClaw for all reasoning | Signal extraction, prioritization, risk detection, natural language generation, self-critique — all handled by the LLM agent. |
-| Granola API + MCP dual path | API for reliable, repeatable pipelines (morning brief). MCP for conversational follow-up questions. |
-| Local inbox fallback | Not all meetings go through Granola (hallway chats, phone calls). Drop a file and it gets picked up. |
-| Jira is read-only | Hard constraint in `AGENTS.md`. The agent monitors but never modifies ticket state. Safety by design. |
-| Flat-file Markdown memory | OpenClaw's native memory system uses Markdown files. No database needed. Searchable via `memory_search`. Human-readable and git-friendly. |
-| TDD throughout | Every Python module was written test-first. 55 tests cover auth, pagination, parsing, edge cases, and end-to-end pipelines. |
-| OpenClaw-native cron | Jobs registered in OpenClaw's Cron UI rather than system crontab. Gives run history, monitoring, and proper agent session context. |
+| Config-driven workspace generation | Any PM can `init` + `deploy`. No hardcoded company names, team names, or field IDs. |
+| Plugin architecture for features | Parallel development, clean enable/disable, no merge conflicts. |
+| Python for plumbing, OpenClaw for reasoning | API calls and parsing are deterministic. Prioritization, risk detection, and NL generation are not. |
+| Jinja2 templates | Conditional programs, heartbeats, skills, and memory dirs based on feature flags. |
+| Jira is read-only | Hard constraint in `AGENTS.md` and code. The agent monitors but never modifies. Same for Confluence and JPD. |
+| Flat-file Markdown memory | OpenClaw-native. Searchable, human-readable, git-friendly. No database. |
+| 217 tests, all TDD | Every module written test-first. Covers config parsing, workspace generation, plugin discovery, and all feature clients. |
 
 ## API Reference
 
@@ -300,55 +316,27 @@ memory/
 
 - **Base URL:** `https://public-api.granola.ai`
 - **Auth:** Bearer token (`Authorization: Bearer grn_...`)
-- **Endpoints used:**
-  - `GET /v1/notes` — List notes with date filters and pagination
-  - `GET /v1/notes/{note_id}?include=transcript` — Get a single note with optional transcript
+- **Endpoints:** `GET /v1/notes` (list), `GET /v1/notes/{id}?include=transcript` (detail)
 - **Rate limit:** 5 req/s sustained, 25 burst
-- **Plan required:** Business or Enterprise (for Personal API key)
-- **Docs:** https://docs.granola.ai/introduction
+- **Plan required:** Business or Enterprise
 
 ### Jira REST API
 
-- **Auth:** HTTP Basic (`email:api_token`)
-- **Endpoint used:** `POST /rest/api/3/search/jql` — Search with JQL, read-only. Uses `nextPageToken` pagination.
-- **Token type:** Classic (unscoped) API token. Scoped tokens lack permissions for search.
-- **Docs:** https://developer.atlassian.com/cloud/jira/platform/rest/v3/
+- **Auth:** HTTP Basic (`email:api_token`) — also covers Confluence and JPD
+- **Endpoint:** `POST /rest/api/3/search/jql` — read-only search with `nextPageToken` pagination
+- **Token type:** Classic (unscoped). Scoped tokens lack search permissions.
+- **Agile API:** `GET /rest/agile/1.0/board/{id}/sprint?state=active` for sprint metadata
+
+### Confluence REST API
+
+- **Base URL:** Same Jira domain + `/wiki`
+- **Endpoint:** `GET /wiki/rest/api/content/search?cql=...` (CQL search), `GET /api/v2/pages/{id}` (page detail)
 
 ### Granola MCP (OpenClaw)
 
 - **URL:** `https://mcp.granola.ai/mcp`
 - **Transport:** Streamable HTTP
-- **Auth:** Browser-based OAuth (one-time login)
-- **Tools:** `query_granola_meetings`, `list_meetings`, `get_meetings`, `get_meeting_transcript`, `list_meeting_folders`
-
-## Continuing Development
-
-If you are an LLM or developer picking up this project, here is the current state and what to know:
-
-### What's Built and Working
-
-1. **Python CLI** (`chief-of-staff`) with 7 subcommands: `fetch-meetings`, `fetch-jira`, `parse-vtt`, `task-sweep`, `inbox`, `webhook-parse`, and help. All wired, tested, and working against live APIs.
-2. **Granola integration** — dual path: REST API client (`granola_client.py`) for deterministic pipelines + MCP for conversational access via OpenClaw.
-3. **Jira integration** — read-only client using `POST /search/jql` with classic API token. Pagination, blocker filtering, custom JQL all supported.
-4. **Local inbox** (`~/chief-of-staff-inbox/`) — fallback for meeting notes not in Granola. Tracks processed files to avoid duplicates.
-5. **OpenClaw workspace** — full set of bootstrap files (AGENTS, SOUL, IDENTITY, USER, TOOLS, BOOT, HEARTBEAT, MEMORY) deployed to `~/.openclaw/workspace/`.
-6. **5 skills** — `chief-of-staff-fetch`, `meeting-processor`, `morning-brief`, `pm-notebook`, `kaizen`.
-7. **55 passing tests** — all TDD, covering unit + integration.
-8. **Cron jobs** — Morning Brief (7 AM IST, Mon-Fri) and Kaizen (6 PM IST, Friday) registered in OpenClaw's native Cron Jobs scheduler.
-
-### Key Design Constraints
-
-- `.env` is loaded from the project root via `Path(__file__).resolve().parent.parent.parent / ".env"` to work regardless of cwd.
-- The Granola API only returns notes that have a generated AI summary. Notes still being processed or without summaries return 404 / are excluded from list results.
-- Jira uses `HTTPBasicAuth` with a classic API token. Scoped tokens are too restrictive. The `POST /search/jql` endpoint replaced the deprecated `GET /search`. Pagination uses `nextPageToken`/`isLast` (not `startAt`/`total` — the new endpoint rejects `startAt`).
-- The agent's red line: Jira is **never** modified. This is enforced in `AGENTS.md` and the client code only exposes read methods.
-
-### Potential Next Steps
-
-- **Jira webhooks** — expose OpenClaw gateway via Tailscale/ngrok for real-time blocker alerts (the parser exists, just needs the webhook URL configured in Jira admin).
-- **Richer Granola processing** — use `get_meeting_transcript` to extract speaker-attributed action items, not just summary text.
-- **Slack/Notion integration** — Granola has native connectors; could pipe meeting summaries to a shared channel.
-- **Git-backed memory** — version the `memory/` folder for audit trail.
+- **Auth:** Browser-based OAuth (one-time)
 
 ## License
 

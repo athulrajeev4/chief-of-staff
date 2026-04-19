@@ -1,0 +1,10 @@
+# Boot Checklist
+
+1. Run `chief-of-staff task-sweep memory/follow-ups.md` to check for overdue follow-ups
+2. Run `chief-of-staff fetch-meetings --hours 24` to pull recent meetings
+3. Run `chief-of-staff inbox` to check for new local meeting notes
+{% if config.features.sprint_tracking %}{{ step_counter() }}. Run `chief-of-staff sprint-status` to check sprint health
+{% endif %}{% if config.features.customer_feedback %}{{ step_counter() }}. Run `chief-of-staff feedback-summary --days 1` for recent customer signals
+{% endif %}{% if config.features.competitive_intel %}{{ step_counter() }}. Run `chief-of-staff competitive-scan` for overnight competitor updates
+{% endif %}{{ step_counter() }}. If anything urgent is found, alert immediately
+{{ step_counter() }}. Otherwise, save findings for the next morning brief

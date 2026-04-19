@@ -1,0 +1,88 @@
+# Chief of Staff configuration — Nextiva
+# Docs: see README.md for field descriptions
+
+user:
+  name: "Athul Rajeev"
+  role: "AI Product Manager"
+  company: "Nextiva"
+  timezone: "Asia/Kolkata"
+
+# Feature flags — controls which programs, skills, heartbeats, and
+# CLI commands are active. Workspace files are generated accordingly.
+features:
+  sprint_tracking: true
+  customer_feedback: true
+  competitive_intel: true
+  confluence: true
+  roadmap_jpd: true
+  decision_log: true
+
+integrations:
+  meetings: granola            # granola | fireflies | otter | none
+  tickets: jira                # jira | linear | asana | none
+  docs: confluence             # confluence | notion | google-docs | none
+  messaging: telegram          # telegram | slack | none
+
+jira:
+  projects: ["NCX"]
+  team_field: "customfield_12405"
+  teams: ["AI Employee", "Monte Carlo"]
+  blocker_statuses: ["Blocked", "On Hold"]
+  customer_feedback:
+    issue_types:
+      - name: "IPEAS"
+        label: "Internal Product and Early Adopter Support"
+        signal_type: "support"       # reactive: problems, bugs, friction
+      - name: "VOC"
+        label: "Voice of Customer"
+        signal_type: "feedback"      # curated: feature requests, sentiment
+    projects: ["NCX"]
+
+confluence:
+  spaces: ["AI", "PRODUCT"]
+  labels:
+    prds: "prd"
+    competitive: "competitive-intel"
+
+jpd:
+  project: "AIPROD"
+  fields:
+    impact: "customfield_21586"
+    effort: "customfield_21597"
+    confidence: "customfield_21599"
+
+competitors:
+  - name: "Intercom"
+    segments: ["AI Support"]
+    urls:
+      changelog: "https://www.intercom.com/changes"
+      blog: "https://www.intercom.com/blog"
+  - name: "Five9"
+    segments: ["Contact Center"]
+    urls:
+      changelog: "https://www.five9.com/products/whats-new"
+      blog: "https://www.five9.com/blog"
+  - name: "RingCentral"
+    segments: ["UC/UCaaS"]
+    urls:
+      changelog: "https://www.ringcentral.com/whats-new.html"
+      blog: "https://www.ringcentral.com/blog"
+  - name: "Dialpad"
+    segments: ["UC/UCaaS", "AI Voice"]
+    urls:
+      blog: "https://www.dialpad.com/blog"
+  - name: "Talkdesk"
+    segments: ["Contact Center"]
+    urls:
+      blog: "https://www.talkdesk.com/blog"
+  - name: "Zendesk"
+    segments: ["AI Support"]
+    urls:
+      changelog: "https://support.zendesk.com/hc/en-us/sections/4405298877338-What-s-New"
+      blog: "https://www.zendesk.com/blog"
+
+delivery:
+  morning_brief: "07:00"
+  sprint_update: "08:30"
+  customer_digest: "monday 08:00"
+  competitive_scan: "daily 09:00"
