@@ -1,4 +1,4 @@
-"""Customer feedback — aggregate IPEAS/VOC tickets into signal digests."""
+"""Customer feedback — aggregate SUPPORT/FEEDBACK tickets into signal digests."""
 
 from chief_of_staff.features.feedback.commands import register_commands
 

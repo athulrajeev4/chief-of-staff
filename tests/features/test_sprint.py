@@ -26,10 +26,10 @@ class FakeJira:
 
 
 SAMPLE_TICKETS = [
-    {"key": "NCX-1", "summary": "Build AI widget", "status": "In Progress", "assignee": "Alice", "priority": "High", "labels": []},
-    {"key": "NCX-2", "summary": "Fix login bug", "status": "Done", "assignee": "Bob", "priority": "Medium", "labels": []},
-    {"key": "NCX-3", "summary": "Design landing page", "status": "To Do", "assignee": "Carol", "priority": "Low", "labels": []},
-    {"key": "NCX-4", "summary": "API Gateway", "status": "Blocked", "assignee": "Dave", "priority": "High", "labels": []},
+    {"key": "PROJ-1", "summary": "Build AI widget", "status": "In Progress", "assignee": "Alice", "priority": "High", "labels": []},
+    {"key": "PROJ-2", "summary": "Fix login bug", "status": "Done", "assignee": "Bob", "priority": "Medium", "labels": []},
+    {"key": "PROJ-3", "summary": "Design landing page", "status": "To Do", "assignee": "Carol", "priority": "Low", "labels": []},
+    {"key": "PROJ-4", "summary": "API Gateway", "status": "Blocked", "assignee": "Dave", "priority": "High", "labels": []},
 ]
 
 
@@ -59,7 +59,7 @@ class TestSprintClient:
         jira = FakeJira(SAMPLE_TICKETS)
         client = SprintClient(jira, team_field="cf", blocker_statuses=["Blocked"])
         tickets = client.fetch_sprint_status(["Team"])
-        to_do = next(t for t in tickets if t["key"] == "NCX-3")
+        to_do = next(t for t in tickets if t["key"] == "PROJ-3")
         assert to_do["is_at_risk"] is True
         assert to_do["is_blocked"] is False
 
@@ -67,7 +67,7 @@ class TestSprintClient:
         jira = FakeJira(SAMPLE_TICKETS)
         client = SprintClient(jira, team_field="cf", blocker_statuses=["Blocked"])
         tickets = client.fetch_sprint_status(["Team"])
-        blocked = next(t for t in tickets if t["key"] == "NCX-4")
+        blocked = next(t for t in tickets if t["key"] == "PROJ-4")
         assert blocked["is_blocked"] is True
         assert blocked["is_at_risk"] is True
 
@@ -75,7 +75,7 @@ class TestSprintClient:
         jira = FakeJira(SAMPLE_TICKETS)
         client = SprintClient(jira, team_field="cf")
         tickets = client.fetch_sprint_status(["Team"])
-        done = next(t for t in tickets if t["key"] == "NCX-2")
+        done = next(t for t in tickets if t["key"] == "PROJ-2")
         assert done["is_at_risk"] is False
         assert done["is_blocked"] is False
 

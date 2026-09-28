@@ -1,10 +1,10 @@
-# Chief of Staff configuration — Nextiva
+# Chief of Staff configuration — Example Corp
 # Docs: see README.md for field descriptions
 
 user:
   name: "Athul Rajeev"
   role: "AI Product Manager"
-  company: "Nextiva"
+  company: "Example Corp"
   timezone: "Asia/Kolkata"
 
 # Feature flags — controls which programs, skills, heartbeats, and
@@ -24,19 +24,19 @@ integrations:
   messaging: telegram          # telegram | slack | none
 
 jira:
-  projects: ["NCX"]
-  team_field: "customfield_12405"
-  teams: ["AI Employee", "Monte Carlo"]
+  projects: ["PROJ"]
+  team_field: "customfield_10001"
+  teams: ["AI Employee", "Other Team"]
   blocker_statuses: ["Blocked", "On Hold"]
   customer_feedback:
     issue_types:
-      - name: "IPEAS"
-        label: "Internal Product and Early Adopter Support"
+      - name: "SUPPORT"
+        label: "Early Adopter Support"
         signal_type: "support"       # reactive: problems, bugs, friction
-      - name: "VOC"
+      - name: "FEEDBACK"
         label: "Voice of Customer"
         signal_type: "feedback"      # curated: feature requests, sentiment
-    projects: ["NCX"]
+    projects: ["PROJ"]
 
 confluence:
   spaces: ["AI", "PRODUCT"]

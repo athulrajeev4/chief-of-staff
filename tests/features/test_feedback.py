@@ -18,14 +18,14 @@ class FakeJira:
 
 
 ISSUE_TYPES = [
-    {"name": "IPEAS", "label": "Early Adopter Support", "signal_type": "support"},
-    {"name": "VOC", "label": "Voice of Customer", "signal_type": "feedback"},
+    {"name": "SUPPORT", "label": "Early Adopter Support", "signal_type": "support"},
+    {"name": "FEEDBACK", "label": "Voice of Customer", "signal_type": "feedback"},
 ]
 
 SAMPLE_TICKETS = [
-    {"key": "NCX-100", "summary": "Login broken", "status": "Open", "assignee": "Support", "priority": "High", "labels": ["IPEAS"]},
-    {"key": "NCX-101", "summary": "Want dark mode", "status": "Open", "assignee": "Support", "priority": "Medium", "labels": ["VOC"]},
-    {"key": "NCX-102", "summary": "Onboarding confusing", "status": "Open", "assignee": "Support", "priority": "Medium", "labels": []},
+    {"key": "PROJ-100", "summary": "Login broken", "status": "Open", "assignee": "Support", "priority": "High", "labels": ["SUPPORT"]},
+    {"key": "PROJ-101", "summary": "Want dark mode", "status": "Open", "assignee": "Support", "priority": "Medium", "labels": ["FEEDBACK"]},
+    {"key": "PROJ-102", "summary": "Onboarding confusing", "status": "Open", "assignee": "Support", "priority": "Medium", "labels": []},
 ]
 
 
@@ -33,21 +33,21 @@ class TestFeedbackClient:
     def test_fetch_constructs_jql(self):
         jira = FakeJira(SAMPLE_TICKETS)
         client = FeedbackClient(jira)
-        client.fetch_feedback(ISSUE_TYPES, ["NCX"], days=7)
-        assert "IPEAS" in jira.last_jql
-        assert "VOC" in jira.last_jql
+        client.fetch_feedback(ISSUE_TYPES, ["PROJ"], days=7)
+        assert "SUPPORT" in jira.last_jql
+        assert "FEEDBACK" in jira.last_jql
         assert "-7d" in jira.last_jql
 
     def test_fetch_custom_days(self):
         jira = FakeJira([])
         client = FeedbackClient(jira)
-        client.fetch_feedback(ISSUE_TYPES, ["NCX"], days=30)
+        client.fetch_feedback(ISSUE_TYPES, ["PROJ"], days=30)
         assert "-30d" in jira.last_jql
 
     def test_fetch_empty_types(self):
         jira = FakeJira([])
         client = FeedbackClient(jira)
-        result = client.fetch_feedback([], ["NCX"])
+        result = client.fetch_feedback([], ["PROJ"])
         assert result == []
 
     def test_fetch_empty_projects(self):
@@ -59,15 +59,15 @@ class TestFeedbackClient:
     def test_tags_signal_type(self):
         jira = FakeJira(SAMPLE_TICKETS)
         client = FeedbackClient(jira)
-        tagged = client.fetch_feedback(ISSUE_TYPES, ["NCX"])
-        ipeas = next(t for t in tagged if t["key"] == "NCX-100")
-        assert ipeas["signal_type"] == "support"
+        tagged = client.fetch_feedback(ISSUE_TYPES, ["PROJ"])
+        support_ticket = next(t for t in tagged if t["key"] == "PROJ-100")
+        assert support_ticket["signal_type"] == "support"
 
     def test_tags_voc_signal_type(self):
         jira = FakeJira(SAMPLE_TICKETS)
         client = FeedbackClient(jira)
-        tagged = client.fetch_feedback(ISSUE_TYPES, ["NCX"])
-        voc = next(t for t in tagged if t["key"] == "NCX-101")
+        tagged = client.fetch_feedback(ISSUE_TYPES, ["PROJ"])
+        voc = next(t for t in tagged if t["key"] == "PROJ-101")
         assert voc["signal_type"] == "feedback"
 
 

@@ -27,7 +27,7 @@ FULL_RAW = {
     "user": {
         "name": "Athul Rajeev",
         "role": "AI Product Manager",
-        "company": "Nextiva",
+        "company": "Example Corp",
         "timezone": "Asia/Kolkata",
     },
     "features": {
@@ -45,16 +45,16 @@ FULL_RAW = {
         "messaging": "telegram",
     },
     "jira": {
-        "projects": ["NCX"],
+        "projects": ["PROJ"],
         "team_field": "customfield_10100",
         "teams": ["AI Employee", "XBert"],
         "blocker_statuses": ["Blocked", "On Hold"],
         "customer_feedback": {
             "issue_types": [
-                {"name": "IPEAS", "label": "Early Adopter Support", "signal_type": "support"},
-                {"name": "VOC", "label": "Voice of Customer", "signal_type": "feedback"},
+                {"name": "SUPPORT", "label": "Early Adopter Support", "signal_type": "support"},
+                {"name": "FEEDBACK", "label": "Voice of Customer", "signal_type": "feedback"},
             ],
-            "projects": ["NCX"],
+            "projects": ["PROJ"],
         },
     },
     "confluence": {
@@ -124,7 +124,7 @@ class TestRenderTemplate:
         out = render_template("USER.md.j2", full_config)
         assert "Athul Rajeev" in out
         assert "AI Product Manager" in out
-        assert "Nextiva" in out
+        assert "Example Corp" in out
 
     def test_agents_minimal_has_core_programs(self, minimal_config):
         out = render_template("AGENTS.md.j2", minimal_config)
@@ -341,7 +341,7 @@ class TestGenerateWorkspace:
         generate_workspace(full_config, out)
         user_md = (out / "USER.md").read_text()
         assert "Athul Rajeev" in user_md
-        assert "Nextiva" in user_md
+        assert "Example Corp" in user_md
 
     def test_feature_content_in_agents(self, full_config, tmp_path):
         out = tmp_path / "workspace"

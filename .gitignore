@@ -1,9 +1,15 @@
 # Environment & secrets
 .env
+.env.*
+!.env.example
 *.key
 *.pem
 **/secrets*
 token_cache.json
+*.token
+*.secret
+credentials.json
+client_secret*.json
 
 # Python
 __pycache__/

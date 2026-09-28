@@ -1,4 +1,4 @@
-"""Feedback client — fetches support/VOC tickets from Jira and tags them."""
+"""Feedback client — fetches support/FEEDBACK tickets from Jira and tags them."""
 
 from __future__ import annotations
 

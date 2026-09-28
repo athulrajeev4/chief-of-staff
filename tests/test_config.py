@@ -30,7 +30,7 @@ FULL_CONFIG = {
     "user": {
         "name": "Athul Rajeev",
         "role": "AI Product Manager",
-        "company": "Nextiva",
+        "company": "Example Corp",
         "timezone": "Asia/Kolkata",
     },
     "features": {
@@ -48,16 +48,16 @@ FULL_CONFIG = {
         "messaging": "telegram",
     },
     "jira": {
-        "projects": ["NCX"],
+        "projects": ["PROJ"],
         "team_field": "customfield_10100",
         "teams": ["AI Employee", "XBert"],
         "blocker_statuses": ["Blocked", "On Hold"],
         "customer_feedback": {
             "issue_types": [
-                {"name": "IPEAS", "label": "Early Adopter Support", "signal_type": "support"},
-                {"name": "VOC", "label": "Voice of Customer", "signal_type": "feedback"},
+                {"name": "SUPPORT", "label": "Early Adopter Support", "signal_type": "support"},
+                {"name": "FEEDBACK", "label": "Voice of Customer", "signal_type": "feedback"},
             ],
-            "projects": ["NCX"],
+            "projects": ["PROJ"],
         },
     },
     "confluence": {
@@ -96,7 +96,7 @@ class TestParseConfig:
     def test_full_config(self):
         cfg = parse_config(FULL_CONFIG)
         assert cfg.user.name == "Athul Rajeev"
-        assert cfg.user.company == "Nextiva"
+        assert cfg.user.company == "Example Corp"
         assert cfg.user.timezone == "Asia/Kolkata"
 
     def test_missing_user_raises(self):
@@ -159,7 +159,7 @@ class TestFeatureFlags:
 class TestJiraConfig:
     def test_full_jira(self):
         cfg = parse_config(FULL_CONFIG)
-        assert cfg.jira.projects == ["NCX"]
+        assert cfg.jira.projects == ["PROJ"]
         assert cfg.jira.team_field == "customfield_10100"
         assert cfg.jira.teams == ["AI Employee", "XBert"]
         assert cfg.jira.blocker_statuses == ["Blocked", "On Hold"]
@@ -168,11 +168,11 @@ class TestJiraConfig:
         cfg = parse_config(FULL_CONFIG)
         fb = cfg.jira.customer_feedback
         assert len(fb.issue_types) == 2
-        assert fb.issue_types[0].name == "IPEAS"
+        assert fb.issue_types[0].name == "SUPPORT"
         assert fb.issue_types[0].signal_type == "support"
-        assert fb.issue_types[1].name == "VOC"
+        assert fb.issue_types[1].name == "FEEDBACK"
         assert fb.issue_types[1].signal_type == "feedback"
-        assert fb.projects == ["NCX"]
+        assert fb.projects == ["PROJ"]
 
     def test_missing_jira_uses_defaults(self):
         cfg = parse_config(MINIMAL_CONFIG)
@@ -341,7 +341,7 @@ class TestRealConfig:
             pytest.skip("No chief-of-staff.yaml in project root")
         cfg = load_config(cfg_file)
         assert cfg.user.name == "Athul Rajeev"
-        assert cfg.user.company == "Nextiva"
+        assert cfg.user.company == "Example Corp"
         assert cfg.features.sprint_tracking is True
         assert len(cfg.competitors) >= 2
-        assert cfg.jira.customer_feedback.issue_types[0].name == "IPEAS"
+        assert cfg.jira.customer_feedback.issue_types[0].name == "SUPPORT"

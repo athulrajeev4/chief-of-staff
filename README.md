@@ -35,7 +35,7 @@ Two layers: **Python** handles deterministic plumbing (API calls, data parsing).
 | # | Program | Trigger | What it does |
 |---|---------|---------|-------------|
 | 5 | Sprint Tracking | Daily 8:30 AM | Per-team sprint health: completion %, at-risk items, velocity trends, overloaded assignees. |
-| 6 | Customer Feedback | Monday 8:00 AM | Clusters IPEAS/VOC tickets into themes, detects emerging issues, extracts feature requests with sentiment. |
+| 6 | Customer Feedback | Monday 8:00 AM | Clusters SUPPORT/FEEDBACK tickets into themes, detects emerging issues, extracts feature requests with sentiment. |
 | 7 | Competitive Intel | Daily 9:00 AM | Monitors competitor changelogs and blogs via browser. Classifies significance. Alerts on major moves. |
 | 8 | Documentation Sync | Daily (with brief) | Reads PRDs and competitive docs from Confluence. |
 | 9 | Roadmap Tracking | Weekly | Tracks JPD ideas, detects priority/score changes, cross-references with sprint and customer signals. |
@@ -138,7 +138,7 @@ pytest -v
 ```bash
 chief-of-staff fetch-meetings --hours 24          # Meetings from the last N hours
 chief-of-staff fetch-meetings --note-id not_xxxx --transcript  # Specific meeting with transcript
-chief-of-staff fetch-jira -p NCX                   # Jira tickets for a project
+chief-of-staff fetch-jira -p PROJ                   # Jira tickets for a project
 chief-of-staff fetch-jira --jql "sprint in openSprints()"     # Custom JQL
 chief-of-staff fetch-jira --blockers               # Blocked tickets only
 chief-of-staff parse-vtt meeting.vtt               # Clean VTT transcript
@@ -154,7 +154,7 @@ chief-of-staff sprint-status                       # Sprint health for all teams
 chief-of-staff sprint-status --team "AI Employee"  # Single team
 chief-of-staff sprint-status --format summary      # Human-readable output
 chief-of-staff feedback-summary --days 7           # Customer feedback digest
-chief-of-staff feedback-summary --type IPEAS       # Filter by issue type
+chief-of-staff feedback-summary --type SUPPORT       # Filter by issue type
 chief-of-staff confluence-search --space AI         # Search Confluence space
 chief-of-staff confluence-search --label prd        # Filter by label
 chief-of-staff confluence-page --id 12345          # Fetch a specific page

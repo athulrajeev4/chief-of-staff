@@ -25,7 +25,7 @@ FULL_YAML = {
     "user": {
         "name": "Athul Rajeev",
         "role": "AI Product Manager",
-        "company": "Nextiva",
+        "company": "Example Corp",
         "timezone": "Asia/Kolkata",
     },
     "features": {
@@ -38,11 +38,11 @@ FULL_YAML = {
     },
     "integrations": {"meetings": "granola", "tickets": "jira"},
     "jira": {
-        "projects": ["NCX"],
+        "projects": ["PROJ"],
         "teams": ["AI Employee"],
         "customer_feedback": {
             "issue_types": [
-                {"name": "IPEAS", "label": "Early Adopter Support", "signal_type": "support"},
+                {"name": "SUPPORT", "label": "Early Adopter Support", "signal_type": "support"},
             ],
         },
     },
@@ -111,7 +111,7 @@ class TestDeploy:
 
         user_md = (out_dir / "USER.md").read_text()
         assert "Athul Rajeev" in user_md
-        assert "Nextiva" in user_md
+        assert "Example Corp" in user_md
 
     def test_deploy_dry_run(self, tmp_path, capsys):
         cfg_file = _write_config(tmp_path)

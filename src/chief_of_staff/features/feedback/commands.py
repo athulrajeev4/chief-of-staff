@@ -55,5 +55,5 @@ def cmd_feedback_summary(args: argparse.Namespace) -> None:
 def register_commands(sub: argparse._SubParsersAction, config) -> None:
     p = sub.add_parser("feedback-summary", help="Customer feedback digest")
     p.add_argument("--days", type=int, default=7, help="Lookback window in days")
-    p.add_argument("--type", action="append", help="Filter to specific issue type (e.g. --type IPEAS --type VOC)")
+    p.add_argument("--type", action="append", help="Filter to specific issue type (e.g. --type SUPPORT --type FEEDBACK)")
     p.set_defaults(func=cmd_feedback_summary, _config=config)
